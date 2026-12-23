@@ -9,27 +9,16 @@ use macroquad::prelude::*;
 use sim::*;
 use sound::{Fx, Sounds};
 
-/// A small parachute, for the window and taskbar.
-fn icon<const N: usize>(size: usize) -> [u8; N] {
-    let mut out = [0; N];
-    for (i, px) in out.chunks_mut(4).enumerate() {
-        let x = ((i % size) as f32 + 0.5) / size as f32 * 2.0 - 1.0;
-        let y = ((i / size) as f32 + 0.5) / size as f32 * 2.0 - 1.0;
-        let canopy = y < -0.05 && x * x / 0.85 + (y + 0.05).powi(2) / 0.75 < 1.0;
-        let cord = (-0.05..0.5).contains(&y) && (x.abs() - (0.5 - y) * 1.55).abs() < 0.1;
-        let man = x.abs() < 0.17 && (0.4..0.95).contains(&y);
-        let c = if canopy { if (x * 2.6).abs().round() as i32 % 2 == 0 { 0xe63946 } else { 0xffffff } }
-            else if man { 0x4c6340 } else if cord { 0x7a8792 } else { continue };
-        px.copy_from_slice(&[(c >> 16) as u8, (c >> 8) as u8, c as u8, 255]);
-    }
-    out
-}
-
 /// How the game starts. The screenshot tool needs a window of a known size.
 const FULL_SCREEN: bool = !cfg!(feature = "capture");
 
 fn conf() -> Conf {
-    let icon = miniquad::conf::Icon { small: icon(16), medium: icon(32), big: icon(64) };
+    // Raw pixels made by tools/make_logo.py, as is the exe's own icon.
+    let icon = miniquad::conf::Icon {
+        small: *include_bytes!("../assets/icon16.rgba"),
+        medium: *include_bytes!("../assets/icon32.rgba"),
+        big: *include_bytes!("../assets/icon64.rgba"),
+    };
     Conf { icon: Some(icon), fullscreen: FULL_SCREEN, window_title: "Drop Zone".into(), window_width: 1280, window_height: 720, high_dpi: true, sample_count: 4, ..Default::default() }
 }
 
