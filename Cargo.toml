@@ -1,0 +1,26 @@
+[package]
+name = "DropZone"
+version = "1.0.0"
+edition = "2021"
+
+[features]
+# Developer-only: plays a scripted demo and saves screenshots.
+capture = []
+
+[dependencies]
+macroquad = { version = "0.4", features = ["audio"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Quick builds while working: cargo build --profile quick
+[profile.quick]
+inherits = "release"
+opt-level = 1
+lto = false
+codegen-units = 16
+incremental = true
